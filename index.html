@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f2efe8">
+  <meta name="description" content="Sand Sort — a calm, ad-free frosted glass mineral layer sorting puzzle with 6–8 tubes, unlimited undo, and daily seeded levels.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Sand Sort">
+  <meta property="og:description" content="Calm Morandi frosted glass sand sorting puzzle. Strictly 6–8 tubes, daily seeds, unlimited undo, offline-ready, zero ads.">
+  <title>Sand Sort</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./engine.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <strong id="appTitle" data-text="appName">Sand Sort</strong>
+        <span class="meta-inline" dir="ltr">
+          <small id="version">v001</small>
+          <small class="beta-tag">· Beta</small>
+          <small class="author-tag">by TaiOne</small>
+        </span>
+      </div>
+      <div class="header-actions">
+        <button id="shareBtn" type="button" class="icon-btn" aria-label="Share">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="18" cy="5" r="2.75"></circle>
+            <circle cx="6" cy="12" r="2.75"></circle>
+            <circle cx="18" cy="19" r="2.75"></circle>
+            <line x1="8.5" y1="10.6" x2="15.5" y2="6.4"></line>
+            <line x1="8.5" y1="13.4" x2="15.5" y2="17.6"></line>
+          </svg>
+        </button>
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" class="icon-btn help-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="control-strip" aria-label="Level settings">
+      <div class="segmented" role="group" aria-label="Mode">
+        <button id="modeDaily" type="button" class="seg-btn" data-text="modeDaily" aria-pressed="true">Daily</button>
+        <button id="modeFree" type="button" class="seg-btn" data-text="modeFree" aria-pressed="false">Free</button>
+      </div>
+      <div class="segmented tubes-group" role="group" aria-label="Tube count">
+        <button id="tubes6" type="button" class="seg-btn mono-num" aria-pressed="false">6</button>
+        <button id="tubes7" type="button" class="seg-btn mono-num" aria-pressed="true">7</button>
+        <button id="tubes8" type="button" class="seg-btn mono-num" aria-pressed="false">8</button>
+      </div>
+      <div class="stats-row" dir="ltr">
+        <span class="stat-pill"><span id="seedLabel" class="mono-num">—</span></span>
+        <span class="stat-pill"><span data-text="movesLabel">Moves</span> <strong id="movesValue" class="mono-num">0</strong></span>
+        <span class="stat-pill"><span id="doneValue" class="mono-num">0/5</span></span>
+      </div>
+    </section>
+
+    <section class="stage-wrap" aria-label="Puzzle board">
+      <div id="stage" class="stage" data-tubes="7">
+        <div id="board" class="board" role="group" aria-label="Glass tubes"></div>
+        <div class="shelf" aria-hidden="true"></div>
+        <svg id="pourLayer" class="pour-layer" aria-hidden="true"></svg>
+      </div>
+
+      <div id="statusBanner" class="status-banner" role="status" aria-live="polite">
+        <span id="statusText" class="status-text"></span>
+        <div id="solvedActions" class="solved-actions" hidden>
+          <button id="solvedShare" type="button" class="inline-btn" data-text="shareAction">Share</button>
+          <button id="solvedNext" type="button" class="inline-btn primary-btn" data-text="nextPuzzle">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <nav class="action-bar" aria-label="Puzzle actions">
+      <button id="undoBtn" type="button" class="act-btn" disabled>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 14L4 9l5-5"></path>
+          <path d="M20 20v-7a4 4 0 0 0-4-4H4"></path>
+        </svg>
+        <span data-text="undo">Undo</span>
+      </button>
+      <button id="hintBtn" type="button" class="act-btn">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <line x1="12" y1="8" x2="12" y2="12.5"></line>
+          <circle cx="12" cy="16" r="0.6" fill="currentColor" stroke="none"></circle>
+        </svg>
+        <span data-text="hint">Hint</span>
+      </button>
+      <button id="resetBtn" type="button" class="act-btn">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+          <path d="M3 3v5h5"></path>
+        </svg>
+        <span data-text="reset">Reset</span>
+      </button>
+      <button id="newBtn" type="button" class="act-btn act-primary">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span data-text="newPuzzle">New</span>
+      </button>
+    </nav>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="errorEscape" class="error-escape" role="alert" hidden>
+      <span data-text="errorRecovered">Something unexpected occurred.</span>
+      <button id="recoverBtn" type="button" class="inline-btn" data-text="resetAndReload">Reset &amp; reload</button>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="submit" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="rulesTitle">How to play</h3>
+      <p data-text="ruleTap"></p>
+      <p data-text="ruleTubes"></p>
+      <p data-text="ruleUndo"></p>
+      <p data-text="ruleDaily"></p>
+    </section>
+
+    <section class="help-section prefs-section">
+      <h3 data-text="prefsTitle">Preferences</h3>
+      <label class="pref-row" for="soundToggle">
+        <span data-text="prefSound">Subtle pour sound</span>
+        <input id="soundToggle" type="checkbox">
+      </label>
+      <label class="pref-row" for="symbolsToggle">
+        <span data-text="prefSymbols">Color-blind symbols</span>
+        <input id="symbolsToggle" type="checkbox">
+      </label>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="sand-sort.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=sand-sort&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">View more apps by TaiOne ↗</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+</body>
+</html>
