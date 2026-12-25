@@ -22,9 +22,12 @@
 - `icons/app-180.png`、`192.png`、`512.png` 由 `tools/icons.mjs` 原創繪製。
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
-- 儲存庫：`peterkuo/sand-sort`（公開，分支 `main`，Pages 根目錄）
-- 正式網址：`https://peterkuo.github.io/sand-sort/`
-- 狀態：建置與驗證中（將於發布完成後回填 commit SHA、Pages 與佇列狀態）。
+- 儲存庫：`https://github.com/peterkuo/sand-sort`（公開，分支 `main`，Pages `legacy` 根目錄 `/`）
+- 正式網址：`https://peterkuo.github.io/sand-sort/`（`https_enforced: true`）
+- 首次發布提交：`55f3e432874d94c18d256d474c93f1aa3010a141`（`v001 · Beta`）；GitHub Pages API 已確認 `status: "built"`（`31820ms`）。
+- 線上 HTTP 查核註記：本機環境對 `peterkuo.github.io` 連線逾時（PowerShell / Node `fetch` / IPv4 `curl.exe` 皆逾時），故尚未於本機直接確認線上 HTTP 200 回應，待外部網路或手機實機驗證。
+- 公開目錄佇列：已透過 `node tools/publish-app.mjs sand-sort --publish --queue` 投遞 `webApps` 佇列（`id: 19`, `status: "pending"`, `version: "v001"`）。
+- 本機測試清單：已透過 `node tools/catalog.mjs --add` 與 `--refresh` 同步至 `webapp-kit/webApps.html`。
 
 ## 本機預覽、測試、建置及發布指令
 ```sh
