@@ -408,7 +408,7 @@ test('sand-sort engine generates deterministic, solvable 6-8 tube puzzles', () =
 test('sand-sort offline archive compatibility rejects bare storage or network terms', () => {
   const html = read('offline.html');
   assert.doesNotMatch(html, /__APP__/);
-  assert.match(html, /const RELEASE = 'v001';/);
+  assert.ok(html.includes(read('version.js').trim()));
   assert.doesNotMatch(read('index.html'), /__APP__/);
   assert.match(read('index.html'), /· Beta/);
   assert.match(read('index.html'), /by TaiOne/);

@@ -112,7 +112,14 @@ async function checkExtremeLocales(page, failures) {
   for (const lang of ['de', 'ar']) {
     const hasOpt = await select.evaluate((el, code) => [...el.options].some(o => o.value === code), lang);
     if (!hasOpt) continue;
+    const insideDialog = await select.evaluate(el => Boolean(el.closest('dialog')));
+    if (insideDialog) {
+      await page.locator('#help').click();
+    }
     await select.selectOption(lang);
+    if (insideDialog) {
+      await page.locator('#close').click();
+    }
     const { overflow, dir } = await page.evaluate(() => ({
       overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
       dir: document.documentElement.dir
@@ -201,8 +208,9 @@ async function checkMobileTouchTargets(page, failures) {
     const result = await page.evaluate(() => {
       const overflow = document.documentElement.scrollWidth > window.innerWidth + 1;
       const small = [];
-      for (const el of document.querySelectorAll('.tube-btn, .act-btn, .icon-btn, #language')) {
+      for (const el of document.querySelectorAll('.tube-btn, .act-btn, .icon-btn, .seg-btn')) {
         const r = el.getBoundingClientRect();
+        if (r.width === 0 && r.height === 0) continue;
         if (r.width < 43.5 || r.height < 43.5) {
           small.push(`${el.id || el.className}:${Math.round(r.width)}x${Math.round(r.height)}`);
         }

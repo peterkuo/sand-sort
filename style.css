@@ -77,7 +77,7 @@ body {
 /* Header */
 .topbar {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px 12px;
@@ -215,9 +215,13 @@ button:disabled {
 }
 
 .seg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   min-height: 44px;
   min-width: 44px;
-  padding: 4px 12px;
+  padding: 4px 10px;
   border: 0;
   border-radius: 8px;
   background: transparent;
@@ -225,6 +229,17 @@ button:disabled {
   font-size: 0.88rem;
   font-weight: 500;
   white-space: nowrap;
+}
+
+.daily-check {
+  color: var(--accent);
+  font-size: 0.82em;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.daily-check[hidden] {
+  display: none;
 }
 
 .seg-btn[aria-pressed="true"] {
@@ -235,8 +250,8 @@ button:disabled {
 }
 
 .tubes-group .seg-btn {
-  min-width: 40px;
-  padding-inline: 10px;
+  min-width: 44px;
+  padding-inline: 8px;
 }
 
 .stats-row {
@@ -269,12 +284,6 @@ button:disabled {
 #movesValue {
   display: inline-block;
   min-width: 2ch;
-  text-align: end;
-}
-
-#doneValue {
-  display: inline-block;
-  min-width: 3ch;
   text-align: end;
 }
 
@@ -566,11 +575,12 @@ button:disabled {
   background: #3d544b;
 }
 
-/* Non-shifting toast */
+/* Non-shifting top-layer toast (R098) */
 .toast {
   position: fixed;
-  left: 50%;
-  bottom: max(20px, env(safe-area-inset-bottom, 0px));
+  inset: auto auto max(20px, env(safe-area-inset-bottom, 0px)) 50%;
+  margin: 0;
+  border: 0;
   transform: translate(-50%, 10px);
   padding: 9px 16px;
   border-radius: 999px;
@@ -585,7 +595,8 @@ button:disabled {
   z-index: 30;
 }
 
-.toast.is-visible {
+.toast.is-visible,
+.toast:popover-open {
   opacity: 1;
   transform: translate(-50%, 0);
 }
@@ -784,27 +795,31 @@ pre {
 
 /* Mobile balanced 2-row shelf (one-hand thumb friendly) */
 @media (max-width: 639px) {
-  .header-actions {
-    width: 100%;
-    justify-content: flex-end;
+  .brand {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 2px 8px;
   }
 
-  #language {
-    flex: 1 1 auto;
-    max-width: 11.5rem;
+  .header-actions {
+    gap: 6px;
   }
 
   .control-strip {
     justify-content: space-between;
-    padding: 8px;
+    gap: 6px 8px;
+    padding: 6px 8px;
+  }
+
+  .seg-btn {
+    padding: 4px 8px;
+    font-size: 0.84rem;
   }
 
   .stats-row {
-    width: 100%;
-    justify-content: space-between;
-    margin-inline-start: 0;
-    padding-top: 4px;
-    border-top: 1px solid var(--line);
+    gap: 4px 10px;
+    font-size: 0.82rem;
+    margin-inline-start: auto;
   }
 
   .stage {

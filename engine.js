@@ -152,14 +152,6 @@ const SandSortEngine = (() => {
     const to = tubes[toIdx];
     // Pouring a single-color tube into an empty tube creates an identical state.
     if (to.length === 0 && isTubeUniform(from)) return true;
-    // Pouring into a tube that is already complete is impossible (full), handled by canPour.
-    // Avoid moving a contiguous color run from a tube onto a matching tube only to break nothing
-    // when both are purely uniform and destination cannot hold all of source (causes needless swap).
-    if (to.length > 0 && isTubeUniform(from) && isTubeUniform(to)) {
-      if (from.length + to.length > CAPACITY) {
-        return false; // Sometimes needed to condense a full stack
-      }
-    }
     return false;
   }
 

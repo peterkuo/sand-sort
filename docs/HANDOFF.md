@@ -1,7 +1,7 @@
 # sand-sort 接手紀錄
 
 ## 目標與使用情境
-- 顯示名稱：無印磨砂色層歸位 / Sand Sort（目前標記 `v001 · Beta`）。
+- 顯示名稱：無印磨砂色層歸位 / Sand Sort（目前標記 `v002 · Beta`）。
 - 定位：把市面廣告氾濫的倒水／分層益智做成低彩度莫蘭迪磨砂玻璃管靜物版，專為通勤放空與零壓力單手碎片時間設計。
 - 主要裝置：全裝置支援，手機單手直握優先（`390×844` 雙排平衡擺放、觸控目標 ≥ 44px），桌面（`1280×800`）單排靜物陳列。
 
@@ -46,5 +46,10 @@ node tools/preview.mjs
 - 實機待測（轉正式版前必補）：iPhone Safari 加入主畫面、單手大拇指長時間舒適度、iOS 主畫面版手動更新、Android Chrome 安裝與音效表現、5 角色黑盒假人驗貨（Persona QA）。
 
 ## 已知限制與下一步
-- 目前為 `v001 · Beta` 試作首版。待 GitHub Pages 部署完成並同步公開目錄佇列後，後續可依使用者回饋微調傾倒音效質感與轉正驗貨。
+- **v002 修繕摘要（2026-12-26，依 `docs/REVIEW.md` Top 3 與關鍵 Bug 校準）**：
+  - 互動與狀態防呆（R099）：修正點擊已選中的 `#modeDaily` 無聲清盤 Bug；移除 `#newBtn` 的 `.act-primary` 主強調色（四顆操作鈕視覺平權，主強調色僅留給過關後 `#solvedNext`）；進行中切換新局／模式／管數自動將前局快照壓入 `undoStack`，按「悔棋」即可完整復原上一局；`startPuzzle()` 同步清除過時 `location.hash` 並補上 `hashchange` 監聽，防止重整被舊分享連結洗盤；補上桌機鍵盤快捷鍵（`1–8` 選管、`H` 提示、`R` 重來）。
+  - 手機首屏減法與視覺修正（R098 / R100）：將 `<select id="language">` 移入「？」偏好設定區，移除與木塞重複的 `#doneValue`，390px 手機頂列壓回單行（`47px`）且全按鈕熱區 ≥ 44px；`#toast` 升級為 `popover="manual"` Top Layer；`#hintBtn` 換為燈泡線條圖示；手機雙排傾倒方向改依 `getBoundingClientRect()` 實際座標計算；清理 `engine.js` 中 `isPointlessMove()` 冗餘死碼。
+  - 啟用 `minHintLen`（最佳基準 Par）與 `solvedDates`：遊玩中維持零壓力留白，過關橫幅與分享文案揭曉實際步數與最佳基準（達最佳步數標註「完美」），並於 `#modeDaily` 顯示今日該管數已破關微勾 `✓`；18 語系同步補齊 4 個新鍵值並重建 `offline.html`。
+  - 驗證結果：`node --test tools/verify.mjs` 21/21 PASS、`stability-lint.mjs sand-sort` 0 error / 0 warn、`stability-smoke.mjs sand-sort` 5/5 gates PASS、無頭 Edge CDP 390×844（含 `de` / `ar` RTL、hash 同步、防誤觸 Undo、Par 與每日微勾）全過。
+- 目前為 `v002 · Beta` 試作版。本 App 尚未收錄進公開清單 `webApps`，待實機驗貨（iPhone Safari 加入主畫面、Android Chrome 實機手感、Persona QA）後再安排轉正式版與目錄同步。
 - 因本機 GitHub CLI token 未含 `workflow` scope（僅 `gist`, `read:org`, `repo`），首版已移除 `.github/workflows/verify.yml` 以利正常推送；自動化驗證改以本機 `node --test tools/verify.mjs` 與 `webapp-kit` 煙霧測試執行。日後如需啟用 GitHub Actions，可在授權 `workflow` scope 後補回。

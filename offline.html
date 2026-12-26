@@ -91,7 +91,7 @@ body {
 /* Header */
 .topbar {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px 12px;
@@ -229,9 +229,13 @@ button:disabled {
 }
 
 .seg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   min-height: 44px;
   min-width: 44px;
-  padding: 4px 12px;
+  padding: 4px 10px;
   border: 0;
   border-radius: 8px;
   background: transparent;
@@ -239,6 +243,17 @@ button:disabled {
   font-size: 0.88rem;
   font-weight: 500;
   white-space: nowrap;
+}
+
+.daily-check {
+  color: var(--accent);
+  font-size: 0.82em;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.daily-check[hidden] {
+  display: none;
 }
 
 .seg-btn[aria-pressed="true"] {
@@ -249,8 +264,8 @@ button:disabled {
 }
 
 .tubes-group .seg-btn {
-  min-width: 40px;
-  padding-inline: 10px;
+  min-width: 44px;
+  padding-inline: 8px;
 }
 
 .stats-row {
@@ -283,12 +298,6 @@ button:disabled {
 #movesValue {
   display: inline-block;
   min-width: 2ch;
-  text-align: end;
-}
-
-#doneValue {
-  display: inline-block;
-  min-width: 3ch;
   text-align: end;
 }
 
@@ -580,11 +589,12 @@ button:disabled {
   background: #3d544b;
 }
 
-/* Non-shifting toast */
+/* Non-shifting top-layer toast (R098) */
 .toast {
   position: fixed;
-  left: 50%;
-  bottom: max(20px, env(safe-area-inset-bottom, 0px));
+  inset: auto auto max(20px, env(safe-area-inset-bottom, 0px)) 50%;
+  margin: 0;
+  border: 0;
   transform: translate(-50%, 10px);
   padding: 9px 16px;
   border-radius: 999px;
@@ -599,7 +609,8 @@ button:disabled {
   z-index: 30;
 }
 
-.toast.is-visible {
+.toast.is-visible,
+.toast:popover-open {
   opacity: 1;
   transform: translate(-50%, 0);
 }
@@ -798,27 +809,31 @@ pre {
 
 /* Mobile balanced 2-row shelf (one-hand thumb friendly) */
 @media (max-width: 639px) {
-  .header-actions {
-    width: 100%;
-    justify-content: flex-end;
+  .brand {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 2px 8px;
   }
 
-  #language {
-    flex: 1 1 auto;
-    max-width: 11.5rem;
+  .header-actions {
+    gap: 6px;
   }
 
   .control-strip {
     justify-content: space-between;
-    padding: 8px;
+    gap: 6px 8px;
+    padding: 6px 8px;
+  }
+
+  .seg-btn {
+    padding: 4px 8px;
+    font-size: 0.84rem;
   }
 
   .stats-row {
-    width: 100%;
-    justify-content: space-between;
-    margin-inline-start: 0;
-    padding-top: 4px;
-    border-top: 1px solid var(--line);
+    gap: 4px 10px;
+    font-size: 0.82rem;
+    margin-inline-start: auto;
   }
 
   .stage {
@@ -907,7 +922,7 @@ pre {
       <div class="brand">
         <strong id="appTitle" data-text="appName">Sand Sort</strong>
         <span class="meta-inline" dir="ltr">
-          <small id="version">v001</small>
+          <small id="version">v002</small>
           <small class="beta-tag">· Beta</small>
           <small class="author-tag">by TaiOne</small>
         </span>
@@ -922,14 +937,15 @@ pre {
             <line x1="8.5" y1="13.4" x2="15.5" y2="17.6"></line>
           </svg>
         </button>
-        <select id="language" aria-label="Language"></select>
         <button id="help" type="button" class="icon-btn help-btn" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
 
     <section class="control-strip" aria-label="Level settings">
       <div class="segmented" role="group" aria-label="Mode">
-        <button id="modeDaily" type="button" class="seg-btn" data-text="modeDaily" aria-pressed="true">Daily</button>
+        <button id="modeDaily" type="button" class="seg-btn" aria-pressed="true">
+          <span data-text="modeDaily">Daily</span><span id="dailyCheck" class="daily-check" aria-hidden="true" hidden>✓</span>
+        </button>
         <button id="modeFree" type="button" class="seg-btn" data-text="modeFree" aria-pressed="false">Free</button>
       </div>
       <div class="segmented tubes-group" role="group" aria-label="Tube count">
@@ -940,7 +956,6 @@ pre {
       <div class="stats-row" dir="ltr">
         <span class="stat-pill"><span id="seedLabel" class="mono-num">—</span></span>
         <span class="stat-pill"><span data-text="movesLabel">Moves</span> <strong id="movesValue" class="mono-num">0</strong></span>
-        <span class="stat-pill"><span id="doneValue" class="mono-num">0/5</span></span>
       </div>
     </section>
 
@@ -970,9 +985,9 @@ pre {
       </button>
       <button id="hintBtn" type="button" class="act-btn">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="9"></circle>
-          <line x1="12" y1="8" x2="12" y2="12.5"></line>
-          <circle cx="12" cy="16" r="0.6" fill="currentColor" stroke="none"></circle>
+          <path d="M9 18h6"></path>
+          <path d="M10 21h4"></path>
+          <path d="M12 3a6 6 0 0 0-3.8 10.6c.7.6 1.2 1.4 1.3 2.4h5c.1-1 .6-1.8 1.3-2.4A6 6 0 0 0 12 3z"></path>
         </svg>
         <span data-text="hint">Hint</span>
       </button>
@@ -983,7 +998,7 @@ pre {
         </svg>
         <span data-text="reset">Reset</span>
       </button>
-      <button id="newBtn" type="button" class="act-btn act-primary">
+      <button id="newBtn" type="button" class="act-btn">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="12" y1="5" x2="12" y2="19"></line>
           <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -992,7 +1007,7 @@ pre {
       </button>
     </nav>
 
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="toast" class="toast" popover="manual" role="status" aria-live="polite"></div>
     <div id="errorEscape" class="error-escape" role="alert" hidden>
       <span data-text="errorRecovered">Something unexpected occurred.</span>
       <button id="recoverBtn" type="button" class="inline-btn" data-text="resetAndReload">Reset &amp; reload</button>
@@ -1015,6 +1030,10 @@ pre {
 
     <section class="help-section prefs-section">
       <h3 data-text="prefsTitle">Preferences</h3>
+      <label class="pref-row" for="language">
+        <span data-text="language">Language</span>
+        <select id="language" aria-label="Language"></select>
+      </label>
       <label class="pref-row" for="soundToggle">
         <span data-text="prefSound">Subtle pour sound</span>
         <input id="soundToggle" type="checkbox">
@@ -1057,7 +1076,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1109,6 +1128,10 @@ const messages = {
     "shareFreeText": "Sand Sort · Seed #{seed} ({tubes} tubes)",
     "shareSolvedText": "Solved in {moves} moves · {label}",
     "solvedSummary": "All layers settled · {moves} moves",
+    "shareSolvedParText": "Solved in {moves} moves (best {par}) · {label}",
+    "solvedSummaryPar": "All layers settled · {moves} moves (best {par})",
+    "solvedSummaryPerfect": "All layers settled · {moves} moves (best {par} · Perfect)",
+    "newPuzzleUndoHint": "New puzzle started. Tap Undo to return.",
     "invalidMove": "Pour onto an empty tube or the same top color.",
     "hintShown": "Suggested pour highlighted.",
     "deadEndHint": "No path forward — try Undo a few steps.",
@@ -1179,6 +1202,10 @@ const messages = {
     "shareFreeText": "無印磨砂色層歸位 · 種子 #{seed}（{tubes} 管）",
     "shareSolvedText": "共 {moves} 步歸位 · {label}",
     "solvedSummary": "已全部歸位 · {moves} 步",
+    "shareSolvedParText": "共 {moves} 步歸位（最佳 {par} 步）· {label}",
+    "solvedSummaryPar": "已全部歸位 · {moves} 步（最佳基準 {par} 步）",
+    "solvedSummaryPerfect": "已全部歸位 · {moves} 步（最佳基準 {par} 步 · 完美）",
+    "newPuzzleUndoHint": "已切換新局，點悔棋可回到上一局。",
     "invalidMove": "只能倒入空管，或頂端相同色層的玻璃管。",
     "hintShown": "已標示建議傾倒的玻璃管。",
     "deadEndHint": "目前無解，建議點「悔棋」退回幾步。",
@@ -1249,6 +1276,10 @@ const messages = {
     "shareFreeText": "磨砂色层归位 · 种子 #{seed}（{tubes} 管）",
     "shareSolvedText": "共 {moves} 步归位 · {label}",
     "solvedSummary": "已全部归位 · {moves} 步",
+    "shareSolvedParText": "共 {moves} 步归位（最佳 {par} 步）· {label}",
+    "solvedSummaryPar": "已全部归位 · {moves} 步（最佳基准 {par} 步）",
+    "solvedSummaryPerfect": "已全部归位 · {moves} 步（最佳基准 {par} 步 · 完美）",
+    "newPuzzleUndoHint": "已切换新局，点撤回可回到上一局。",
     "invalidMove": "只能倒入空管，或顶端同色的玻璃管。",
     "hintShown": "已标示建议倾倒的玻璃管。",
     "deadEndHint": "当前无解，建议点“悔棋”退回几步。",
@@ -1319,6 +1350,10 @@ const messages = {
     "shareFreeText": "すりガラス砂ソート · シード #{seed}（{tubes} 本）",
     "shareSolvedText": "{moves} 手でクリア · {label}",
     "solvedSummary": "整列完了 · {moves} 手",
+    "shareSolvedParText": "{moves}手でクリア（最短{par}手）· {label}",
+    "solvedSummaryPar": "すべて整いました · {moves}手（最短{par}手）",
+    "solvedSummaryPerfect": "すべて整いました · {moves}手（最短{par}手 · パーフェクト）",
+    "newPuzzleUndoHint": "新しいパズルに切り替えました。戻すで前の盤面に戻れます。",
     "invalidMove": "空の管か、上層が同じ色の管にだけ注げます。",
     "hintShown": "おすすめの一手を示しています。",
     "deadEndHint": "行き詰まりました。「戻す」で少し前の状態に戻れます。",
@@ -1389,6 +1424,10 @@ const messages = {
     "shareFreeText": "간유리 모래 정렬 · 시드 #{seed} ({tubes}관)",
     "shareSolvedText": "{moves}번 만에 완료 · {label}",
     "solvedSummary": "정렬 완료 · {moves}번",
+    "shareSolvedParText": "{moves}수 만에 완료 (최적 {par}수) · {label}",
+    "solvedSummaryPar": "모든 층이 정돈되었습니다 · {moves}수 (최적 {par}수)",
+    "solvedSummaryPerfect": "모든 층이 정돈되었습니다 · {moves}수 (최적 {par}수 · 완벽)",
+    "newPuzzleUndoHint": "새 퍼즐을 시작했습니다. 되돌리기로 이전 판으로 돌아갈 수 있습니다.",
     "invalidMove": "빈 유리관이나 맨 위가 같은 색인 관에만 부을 수 있어요.",
     "hintShown": "추천 이동을 표시했습니다.",
     "deadEndHint": "막혔습니다. 되돌리기로 몇 수 돌아가 보세요.",
@@ -1459,6 +1498,10 @@ const messages = {
     "shareFreeText": "Capas de Arena · Semilla #{seed} ({tubes} tubos)",
     "shareSolvedText": "Resuelto en {moves} pasos · {label}",
     "solvedSummary": "Capas ordenadas · {moves} pasos",
+    "shareSolvedParText": "Resuelto en {moves} movimientos (óptimo {par}) · {label}",
+    "solvedSummaryPar": "Todas las capas ordenadas · {moves} movimientos (óptimo {par})",
+    "solvedSummaryPerfect": "Todas las capas ordenadas · {moves} movimientos (óptimo {par} · Perfecto)",
+    "newPuzzleUndoHint": "Nuevo tablero listo. Pulsa Deshacer para volver al anterior.",
     "invalidMove": "Vierte en un tubo vacío o sobre el mismo color.",
     "hintShown": "Movimiento sugerido resaltado.",
     "deadEndHint": "Sin salida — prueba Deshacer unos pasos.",
@@ -1529,6 +1572,10 @@ const messages = {
     "shareFreeText": "Camadas de Areia · Semente #{seed} ({tubes} tubos)",
     "shareSolvedText": "Resolvido em {moves} passos · {label}",
     "solvedSummary": "Tudo organizado · {moves} passos",
+    "shareSolvedParText": "Resolvido em {moves} jogadas (ótimo {par}) · {label}",
+    "solvedSummaryPar": "Todas as camadas ordenadas · {moves} jogadas (ótimo {par})",
+    "solvedSummaryPerfect": "Todas as camadas ordenadas · {moves} jogadas (ótimo {par} · Perfeito)",
+    "newPuzzleUndoHint": "Novo tabuleiro iniciado. Toque em Desfazer para voltar.",
     "invalidMove": "Despeje em um tubo vazio ou na mesma cor superior.",
     "hintShown": "Jogada sugerida destacada.",
     "deadEndHint": "Sem saída — tente Desfazer alguns passos.",
@@ -1599,6 +1646,10 @@ const messages = {
     "shareFreeText": "Strates de Sable · Graine #{seed} ({tubes} tubes)",
     "shareSolvedText": "Résolu en {moves} coups · {label}",
     "solvedSummary": "Strates classées · {moves} coups",
+    "shareSolvedParText": "Résolu en {moves} coups (optimal {par}) · {label}",
+    "solvedSummaryPar": "Toutes les couches triées · {moves} coups (optimal {par})",
+    "solvedSummaryPerfect": "Toutes les couches triées · {moves} coups (optimal {par} · Parfait)",
+    "newPuzzleUndoHint": "Nouvelle partie lancée. Touchez Annuler pour revenir.",
     "invalidMove": "Versez dans un tube vide ou sur la même couleur.",
     "hintShown": "Coup conseillé mis en évidence.",
     "deadEndHint": "Impasse — essayez d’annuler quelques coups.",
@@ -1669,6 +1720,10 @@ const messages = {
     "shareFreeText": "Sandschichten Sortieren · Seed #{seed} ({tubes} Gläser)",
     "shareSolvedText": "In {moves} Zügen gelöst · {label}",
     "solvedSummary": "Sortiert · {moves} Züge",
+    "shareSolvedParText": "Gelöst in {moves} Zügen (Bestwert {par}) · {label}",
+    "solvedSummaryPar": "Alle Schichten sortiert · {moves} Züge (Bestwert {par})",
+    "solvedSummaryPerfect": "Alle Schichten sortiert · {moves} Züge (Bestwert {par} · Perfekt)",
+    "newPuzzleUndoHint": "Neues Rätsel gestartet. Mit Rückgängig kehrst du zurück.",
     "invalidMove": "Nur in ein leeres Glas oder auf dieselbe Farbe gießen.",
     "hintShown": "Vorschlag markiert.",
     "deadEndHint": "Keine Lösung mehr — gehe mit Zurück ein paar Schritte zurück.",
@@ -1739,6 +1794,10 @@ const messages = {
     "shareFreeText": "Strati di Sabbia · Seme #{seed} ({tubes} tubi)",
     "shareSolvedText": "Risolto in {moves} mosse · {label}",
     "solvedSummary": "Tutto in ordine · {moves} mosse",
+    "shareSolvedParText": "Risolto in {moves} mosse (ottimale {par}) · {label}",
+    "solvedSummaryPar": "Tutti gli strati ordinati · {moves} mosse (ottimale {par})",
+    "solvedSummaryPerfect": "Tutti gli strati ordinati · {moves} mosse (ottimale {par} · Perfetto)",
+    "newPuzzleUndoHint": "Nuovo schema avviato. Tocca Annulla per tornare indietro.",
     "invalidMove": "Versa in un tubo vuoto o sullo stesso colore.",
     "hintShown": "Mossa suggerita evidenziata.",
     "deadEndHint": "Vicolo cieco — annulla qualche mossa.",
@@ -1809,6 +1868,10 @@ const messages = {
     "shareFreeText": "Слои песка · Код #{seed} ({tubes} тр.)",
     "shareSolvedText": "Решено за {moves} ходов · {label}",
     "solvedSummary": "Все слои собраны · {moves} ходов",
+    "shareSolvedParText": "Решено за {moves} ходов (лучший {par}) · {label}",
+    "solvedSummaryPar": "Все слои собраны · {moves} ходов (лучший {par})",
+    "solvedSummaryPerfect": "Все слои собраны · {moves} ходов (лучший {par} · Идеально)",
+    "newPuzzleUndoHint": "Начата новая партия. Нажмите «Отменить», чтобы вернуться.",
     "invalidMove": "Переливайте только в пустую трубку или на тот же цвет.",
     "hintShown": "Рекомендуемый ход подсвечен.",
     "deadEndHint": "Тупик — нажмите «Назад» на пару шагов.",
@@ -1879,6 +1942,10 @@ const messages = {
     "shareFreeText": "Kum Katmanları · Kod #{seed} ({tubes} tüp)",
     "shareSolvedText": "{moves} hamlede çözüldü · {label}",
     "solvedSummary": "Tamamlandı · {moves} hamle",
+    "shareSolvedParText": "{moves} hamlede çözüldü (en iyi {par}) · {label}",
+    "solvedSummaryPar": "Tüm katmanlar yerleşti · {moves} hamle (en iyi {par})",
+    "solvedSummaryPerfect": "Tüm katmanlar yerleşti · {moves} hamle (en iyi {par} · Mükemmel)",
+    "newPuzzleUndoHint": "Yeni bulmaca açıldı. Geri Al ile önceki tahtaya dönebilirsiniz.",
     "invalidMove": "Yalnızca boş tüpe veya aynı renge aktarabilirsiniz.",
     "hintShown": "Önerilen hamle işaretlendi.",
     "deadEndHint": "Çıkmaza girdi — birkaç hamle geri alın.",
@@ -1949,6 +2016,10 @@ const messages = {
     "shareFreeText": "ترتيب طبقات الرمل · رمز #{seed} ({tubes} أنابيب)",
     "shareSolvedText": "تم الحل في {moves} خطوة · {label}",
     "solvedSummary": "تم الترتيب · {moves} خطوة",
+    "shareSolvedParText": "اكتمل في {moves} خطوات (الأمثل {par}) · {label}",
+    "solvedSummaryPar": "استقرت كل الطبقات · {moves} خطوات (الأمثل {par})",
+    "solvedSummaryPerfect": "استقرت كل الطبقات · {moves} خطوات (الأمثل {par} · مثالي)",
+    "newPuzzleUndoHint": "بدأت جولة جديدة. اضغط تراجع للعودة إلى الجولة السابقة.",
     "invalidMove": "اسكب فقط في أنبوب فارغ أو فوق نفس اللون.",
     "hintShown": "تم تمييز الحركة المقترحة.",
     "deadEndHint": "طريق مسدود — جرّب التراجع لبضع خطوات.",
@@ -2019,6 +2090,10 @@ const messages = {
     "shareFreeText": "रेत परत क्रम · सीड #{seed} ({tubes} नली)",
     "shareSolvedText": "{moves} चालों में हल · {label}",
     "solvedSummary": "सभी परतें सजीं · {moves} चालें",
+    "shareSolvedParText": "{moves} चालों में पूरा (सर्वश्रेष्ठ {par}) · {label}",
+    "solvedSummaryPar": "सभी परतें व्यवस्थित · {moves} चालें (सर्वश्रेष्ठ {par})",
+    "solvedSummaryPerfect": "सभी परतें व्यवस्थित · {moves} चालें (सर्वश्रेष्ठ {par} · उत्तम)",
+    "newPuzzleUndoHint": "नई पहेली शुरू हुई। पिछली पर लौटने के लिए पूर्ववत करें दबाएँ।",
     "invalidMove": "केवल खाली नली या उसी रंग के ऊपर डालें।",
     "hintShown": "सुझाई गई चाल दिखाई गई।",
     "deadEndHint": "कोई रास्ता नहीं — कुछ चालें पूर्ववत करें।",
@@ -2089,6 +2164,10 @@ const messages = {
     "shareFreeText": "বালির স্তর সাজানো · সিড #{seed} ({tubes} নল)",
     "shareSolvedText": "{moves} চালে সমাধান · {label}",
     "solvedSummary": "সাজানো সম্পন্ন · {moves} চাল",
+    "shareSolvedParText": "{moves} চালে সম্পন্ন (সেরা {par}) · {label}",
+    "solvedSummaryPar": "সব স্তর গুছানো হয়েছে · {moves} চাল (সেরা {par})",
+    "solvedSummaryPerfect": "সব স্তর গুছানো হয়েছে · {moves} চাল (সেরা {par} · নিখুঁত)",
+    "newPuzzleUndoHint": "নতুন ধাঁধা শুরু হয়েছে। আগেরটিতে ফিরতে পূর্বাবস্থায় ট্যাপ করুন।",
     "invalidMove": "শুধু খালি নল বা একই রঙের ওপর ঢালুন।",
     "hintShown": "প্রস্তাবিত চাল দেখানো হয়েছে।",
     "deadEndHint": "রাস্তা বন্ধ — কিছু চাল পিছনে যান।",
@@ -2159,6 +2238,10 @@ const messages = {
     "shareFreeText": "Susun Lapisan Pasir · Seed #{seed} ({tubes} tabung)",
     "shareSolvedText": "Selesai dalam {moves} langkah · {label}",
     "solvedSummary": "Tersusun rapi · {moves} langkah",
+    "shareSolvedParText": "Selesai dalam {moves} langkah (terbaik {par}) · {label}",
+    "solvedSummaryPar": "Semua lapisan tertata · {moves} langkah (terbaik {par})",
+    "solvedSummaryPerfect": "Semua lapisan tertata · {moves} langkah (terbaik {par} · Sempurna)",
+    "newPuzzleUndoHint": "Papan baru dimulai. Ketuk Urungkan untuk kembali.",
     "invalidMove": "Tuang ke tabung kosong atau warna atas yang sama.",
     "hintShown": "Langkah saran disorot.",
     "deadEndHint": "Buntu — coba Urung beberapa langkah.",
@@ -2229,6 +2312,10 @@ const messages = {
     "shareFreeText": "Xếp Tầng Cát · Mã #{seed} ({tubes} ống)",
     "shareSolvedText": "Xong trong {moves} bước · {label}",
     "solvedSummary": "Đã xếp gọn · {moves} bước",
+    "shareSolvedParText": "Hoàn thành sau {moves} bước (tối ưu {par}) · {label}",
+    "solvedSummaryPar": "Đã xếp xong các lớp · {moves} bước (tối ưu {par})",
+    "solvedSummaryPerfect": "Đã xếp xong các lớp · {moves} bước (tối ưu {par} · Hoàn hảo)",
+    "newPuzzleUndoHint": "Đã mở ván mới. Chạm Hoàn tác để quay lại ván trước.",
     "invalidMove": "Chỉ rót vào ống trống hoặc cùng màu trên cùng.",
     "hintShown": "Đã đánh dấu nước gợi ý.",
     "deadEndHint": "Hết đường — hãy Hoàn tác vài bước.",
@@ -2299,6 +2386,10 @@ const messages = {
     "shareFreeText": "เรียงชั้นทราย · รหัส #{seed} ({tubes} หลอด)",
     "shareSolvedText": "เสร็จใน {moves} ครั้ง · {label}",
     "solvedSummary": "เรียงเสร็จแล้ว · {moves} ครั้ง",
+    "shareSolvedParText": "เรียงครบใน {moves} ครั้ง (ดีที่สุด {par}) · {label}",
+    "solvedSummaryPar": "เรียงครบทุกชั้นแล้ว · {moves} ครั้ง (ดีที่สุด {par})",
+    "solvedSummaryPerfect": "เรียงครบทุกชั้นแล้ว · {moves} ครั้ง (ดีที่สุด {par} · สมบูรณ์แบบ)",
+    "newPuzzleUndoHint": "เริ่มกระดานใหม่แล้ว แตะย้อนกลับเพื่อกลับไปกระดานเดิม",
     "invalidMove": "เทลงได้เฉพาะหลอดว่างหรือสีบนสุดเหมือนกัน",
     "hintShown": "เน้นตำแหน่งที่แนะนำแล้ว",
     "deadEndHint": "ทางตัน — ลองกดย้อนกลับสักสองสามครั้ง",
@@ -2498,14 +2589,6 @@ const SandSortEngine = (() => {
     const to = tubes[toIdx];
     // Pouring a single-color tube into an empty tube creates an identical state.
     if (to.length === 0 && isTubeUniform(from)) return true;
-    // Pouring into a tube that is already complete is impossible (full), handled by canPour.
-    // Avoid moving a contiguous color run from a tube onto a matching tube only to break nothing
-    // when both are purely uniform and destination cannot hold all of source (causes needless swap).
-    if (to.length > 0 && isTubeUniform(from) && isTubeUniform(to)) {
-      if (from.length + to.length > CAPACITY) {
-        return false; // Sometimes needed to condense a full stack
-      }
-    }
     return false;
   }
 
@@ -2891,6 +2974,7 @@ if (typeof module !== 'undefined') module.exports = SandSortEngine;
     tubes: [],
     undoStack: [],
     moves: 0,
+    minHintLen: 0,
     solvedDates: [],
     prefs: {
       sound: false,
@@ -2935,6 +3019,7 @@ if (typeof module !== 'undefined') module.exports = SandSortEngine;
         tubes: state.tubes,
         undoStack: state.undoStack.slice(-200),
         moves: state.moves,
+        minHintLen: Number.isInteger(state.minHintLen) && state.minHintLen >= 0 ? state.minHintLen : 0,
         solvedDates: state.solvedDates.slice(-60),
         prefs: {
           sound: Boolean(state.prefs.sound),
@@ -2959,16 +3044,22 @@ if (typeof module !== 'undefined') module.exports = SandSortEngine;
       const dateStr = engine.isValidDateStr(parsed.dateStr) ? parsed.dateStr : engine.todayDateStr();
       const seedCode = mode === 'daily' ? dateStr : (engine.sanitizeSeedCode(parsed.seedCode) || engine.randomSeedCode());
       const undoStack = Array.isArray(parsed.undoStack)
-        ? parsed.undoStack.filter(item =>
-            item &&
-            engine.isValidBoardState(item.tubes, tubeCount) &&
-            Number.isInteger(item.moves) &&
-            item.moves >= 0
-          ).slice(-200)
+        ? parsed.undoStack.filter(item => {
+            if (!item || !Number.isInteger(item.moves) || item.moves < 0) return false;
+            const itemTubes = item.tubeCount ? engine.sanitizeTubeCount(item.tubeCount) : tubeCount;
+            if (!engine.isValidBoardState(item.tubes, itemTubes)) return false;
+            if (item.initialTubes && !engine.isValidBoardState(item.initialTubes, itemTubes)) return false;
+            return true;
+          }).slice(-200)
         : [];
       const solvedDates = Array.isArray(parsed.solvedDates)
         ? parsed.solvedDates.filter(d => typeof d === 'string' && /^[\w:-]{4,32}$/.test(d)).slice(-60)
         : [];
+      let minHintLen = Number.isInteger(parsed.minHintLen) && parsed.minHintLen > 0 ? parsed.minHintLen : 0;
+      if (!minHintLen) {
+        const res = engine.solvePuzzle(parsed.initialTubes, 25000);
+        if (res.solved) minHintLen = res.path.length;
+      }
       return {
         schemaVersion: SCHEMA_VERSION,
         mode,
@@ -2979,6 +3070,7 @@ if (typeof module !== 'undefined') module.exports = SandSortEngine;
         tubes: engine.cloneTubes(parsed.tubes),
         undoStack,
         moves: Number.isInteger(parsed.moves) && parsed.moves >= 0 ? parsed.moves : 0,
+        minHintLen,
         solvedDates,
         prefs: {
           sound: Boolean(parsed.prefs?.sound),
@@ -2990,7 +3082,31 @@ if (typeof module !== 'undefined') module.exports = SandSortEngine;
     }
   }
 
-  function startPuzzle({ mode, dateStr, seedCode, tubeCount, keepUndo = false }) {
+  function syncUrlHash() {
+    if (location.protocol !== 'file:' && location.hash) {
+      try {
+        history.replaceState(null, '', location.pathname + location.search);
+      } catch {}
+    }
+  }
+
+  function pushBoardSnapshot(includeMeta = false) {
+    const snap = {
+      tubes: engine.cloneTubes(state.tubes),
+      moves: state.moves
+    };
+    if (includeMeta) {
+      snap.mode = state.mode;
+      snap.dateStr = state.dateStr;
+      snap.seedCode = state.seedCode;
+      snap.tubeCount = state.tubeCount;
+      snap.initialTubes = engine.cloneTubes(state.initialTubes);
+      snap.minHintLen = state.minHintLen;
+    }
+    state.undoStack.push(snap);
+  }
+
+  function startPuzzle({ mode, dateStr, seedCode, tubeCount, keepUndo = false, initialStatusKey = '' }) {
     const cleanTubes = engine.sanitizeTubeCount(tubeCount ?? state.tubeCount);
     const puzzle = engine.generatePuzzle({
       mode: mode ?? state.mode,
@@ -3006,21 +3122,33 @@ if (typeof module !== 'undefined') module.exports = SandSortEngine;
     state.tubes = engine.cloneTubes(puzzle.tubes);
     state.undoStack = keepUndo ? state.undoStack : [];
     state.moves = 0;
+    state.minHintLen = Number.isInteger(puzzle.minHintLen) ? puzzle.minHintLen : 0;
     selectedIdx = null;
     hintPair = null;
-    statusKey = '';
+    statusKey = initialStatusKey;
     statusTone = '';
     isSolvedNow = engine.isSolved(state.tubes);
+    syncUrlHash();
     safeSaveState();
     render();
   }
 
   function showToast(text) {
     toastEl.textContent = text;
+    try {
+      if (typeof toastEl.showPopover === 'function') {
+        if (!toastEl.matches(':popover-open')) toastEl.showPopover();
+      }
+    } catch {}
     toastEl.classList.add('is-visible');
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       toastEl.classList.remove('is-visible');
+      try {
+        if (typeof toastEl.hidePopover === 'function' && toastEl.matches(':popover-open')) {
+          toastEl.hidePopover();
+        }
+      } catch {}
     }, 1850);
   }
 
@@ -3317,13 +3445,23 @@ if (typeof module !== 'undefined') module.exports = SandSortEngine;
       const res = engine.pourMove(state.tubes, fromIdx, idx);
       if (!res) return;
 
+      const fromBtn = board.children[fromIdx];
+      const toBtn = board.children[idx];
+      let tiltDir = idx > fromIdx ? 12 : -12;
+      if (fromBtn && toBtn) {
+        const a = fromBtn.getBoundingClientRect();
+        const b = toBtn.getBoundingClientRect();
+        const dx = (b.left + b.width / 2) - (a.left + a.width / 2);
+        if (Math.abs(dx) > 2) tiltDir = dx > 0 ? 12 : -12;
+      }
+
       state.undoStack.push(snapshot);
       state.tubes = res.tubes;
       state.moves += 1;
       selectedIdx = null;
       hintPair = null;
       lastPourIdx = fromIdx;
-      lastPourDir = idx > fromIdx ? 12 : -12;
+      lastPourDir = tiltDir;
       statusKey = '';
       statusTone = '';
 
@@ -3363,7 +3501,12 @@ if (typeof module !== 'undefined') module.exports = SandSortEngine;
     statusBanner.classList.remove('is-solved', 'is-warn');
     if (isSolvedNow) {
       statusBanner.classList.add('is-solved');
-      statusText.textContent = formatMsg('solvedSummary', { moves: state.moves });
+      if (state.minHintLen > 0) {
+        const key = state.moves <= state.minHintLen ? 'solvedSummaryPerfect' : 'solvedSummaryPar';
+        statusText.textContent = formatMsg(key, { moves: state.moves, par: state.minHintLen });
+      } else {
+        statusText.textContent = formatMsg('solvedSummary', { moves: state.moves });
+      }
       solvedActions.hidden = false;
       return;
     }
@@ -3381,6 +3524,11 @@ if (typeof module !== 'undefined') module.exports = SandSortEngine;
 
     el('modeDaily').setAttribute('aria-pressed', String(state.mode === 'daily'));
     el('modeFree').setAttribute('aria-pressed', String(state.mode === 'free'));
+    const dailyCheck = el('dailyCheck');
+    if (dailyCheck) {
+      const todayKey = engine.todayDateStr() + ':' + state.tubeCount;
+      dailyCheck.hidden = !state.solvedDates.includes(todayKey);
+    }
     for (const n of engine.ALLOWED_TUBE_COUNTS) {
       el('tubes' + n).setAttribute('aria-pressed', String(state.tubeCount === n));
     }
@@ -3389,7 +3537,6 @@ if (typeof module !== 'undefined') module.exports = SandSortEngine;
       ? state.dateStr.slice(5)
       : '#' + state.seedCode;
     el('movesValue').textContent = String(state.moves);
-    el('doneValue').textContent = engine.countCompleteTubes(state.tubes) + '/' + (state.tubeCount - 2);
     el('undoBtn').disabled = state.undoStack.length === 0;
     el('hintBtn').disabled = isSolvedNow;
     el('resetBtn').disabled = state.moves === 0 && !selectedIdx && !hintPair;
@@ -3487,13 +3634,17 @@ if (typeof module !== 'undefined') module.exports = SandSortEngine;
     const label = state.mode === 'daily'
       ? formatMsg('shareDailyText', { date: state.dateStr, tubes: state.tubeCount })
       : formatMsg('shareFreeText', { seed: state.seedCode, tubes: state.tubeCount });
-    const fullText = isSolvedNow
-      ? formatMsg('shareSolvedText', { moves: state.moves, label }) + '\n' + shareUrl
-      : label + '\n' + shareUrl;
+    let shareText = label;
+    if (isSolvedNow) {
+      shareText = state.minHintLen > 0
+        ? formatMsg('shareSolvedParText', { moves: state.moves, par: state.minHintLen, label })
+        : formatMsg('shareSolvedText', { moves: state.moves, label });
+    }
+    const fullText = shareText + '\n' + shareUrl;
 
     if (navigator.share) {
       try {
-        await navigator.share({ title: t('appName'), text: fullText });
+        await navigator.share({ title: t('appName'), text: shareText, url: shareUrl });
         return;
       } catch (err) {
         if (err && err.name === 'AbortError') return;
@@ -3526,6 +3677,15 @@ if (typeof module !== 'undefined') module.exports = SandSortEngine;
   function handleUndo() {
     if (state.undoStack.length === 0) return;
     const prev = state.undoStack.pop();
+    if (prev.initialTubes && prev.tubeCount) {
+      state.mode = prev.mode === 'free' ? 'free' : 'daily';
+      state.dateStr = prev.dateStr || engine.todayDateStr();
+      state.seedCode = prev.seedCode || state.dateStr;
+      state.tubeCount = engine.sanitizeTubeCount(prev.tubeCount);
+      state.initialTubes = engine.cloneTubes(prev.initialTubes);
+      state.minHintLen = Number.isInteger(prev.minHintLen) ? prev.minHintLen : 0;
+      syncUrlHash();
+    }
     state.tubes = engine.cloneTubes(prev.tubes);
     state.moves = prev.moves;
     selectedIdx = null;
@@ -3572,13 +3732,36 @@ if (typeof module !== 'undefined') module.exports = SandSortEngine;
     render();
   }
 
+  function startPuzzleProtected(opts) {
+    const hasActiveProgress = state.moves > 0 && !isSolvedNow;
+    if (hasActiveProgress) {
+      pushBoardSnapshot(true);
+    }
+    startPuzzle({
+      ...opts,
+      keepUndo: hasActiveProgress,
+      initialStatusKey: hasActiveProgress ? 'newPuzzleUndoHint' : ''
+    });
+  }
+
   function handleNewPuzzle() {
     const newSeed = engine.randomSeedCode();
-    startPuzzle({
+    startPuzzleProtected({
       mode: 'free',
       dateStr: engine.todayDateStr(),
       seedCode: newSeed,
       tubeCount: state.tubeCount
+    });
+  }
+
+  function applyHashFromLocation() {
+    const hashParams = engine.parseShareHash(location.hash);
+    if (!hashParams || (!hashParams.mode && !hashParams.tubeCount)) return;
+    startPuzzleProtected({
+      mode: hashParams.mode || state.mode,
+      dateStr: hashParams.dateStr || engine.todayDateStr(),
+      seedCode: hashParams.seedCode || engine.randomSeedCode(),
+      tubeCount: hashParams.tubeCount || state.tubeCount
     });
   }
 
@@ -3616,18 +3799,20 @@ if (typeof module !== 'undefined') module.exports = SandSortEngine;
     el('solvedNext').addEventListener('click', handleNewPuzzle);
 
     el('modeDaily').addEventListener('click', () => {
-      startPuzzle({ mode: 'daily', dateStr: engine.todayDateStr(), tubeCount: state.tubeCount });
+      const today = engine.todayDateStr();
+      if (state.mode === 'daily' && state.dateStr === today) return;
+      startPuzzleProtected({ mode: 'daily', dateStr: today, tubeCount: state.tubeCount });
     });
 
     el('modeFree').addEventListener('click', () => {
       if (state.mode === 'free') return;
-      startPuzzle({ mode: 'free', seedCode: engine.randomSeedCode(), tubeCount: state.tubeCount });
+      startPuzzleProtected({ mode: 'free', seedCode: engine.randomSeedCode(), tubeCount: state.tubeCount });
     });
 
     for (const n of engine.ALLOWED_TUBE_COUNTS) {
       el('tubes' + n).addEventListener('click', () => {
         if (state.tubeCount === n) return;
-        startPuzzle({
+        startPuzzleProtected({
           mode: state.mode,
           dateStr: state.mode === 'daily' ? engine.todayDateStr() : state.dateStr,
           seedCode: state.mode === 'free' ? engine.randomSeedCode() : '',
@@ -3635,6 +3820,8 @@ if (typeof module !== 'undefined') module.exports = SandSortEngine;
         });
       });
     }
+
+    window.addEventListener('hashchange', applyHashFromLocation);
 
     el('undoBtn').addEventListener('click', handleUndo);
     el('hintBtn').addEventListener('click', handleHint);
@@ -3672,6 +3859,15 @@ if (typeof module !== 'undefined') module.exports = SandSortEngine;
       } else if (event.key === 'Escape' && selectedIdx !== null) {
         selectedIdx = null;
         render();
+      } else if (!event.ctrlKey && !event.metaKey && !event.altKey) {
+        if (/^[1-8]$/.test(event.key)) {
+          const idx = Number(event.key) - 1;
+          if (idx < state.tubes.length) handleTubeClick(idx);
+        } else if (event.key.toLowerCase() === 'h') {
+          handleHint();
+        } else if (event.key.toLowerCase() === 'r') {
+          handleReset();
+        }
       }
     });
 

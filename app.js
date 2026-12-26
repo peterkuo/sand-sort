@@ -43,6 +43,7 @@
     tubes: [],
     undoStack: [],
     moves: 0,
+    minHintLen: 0,
     solvedDates: [],
     prefs: {
       sound: false,
@@ -87,6 +88,7 @@
         tubes: state.tubes,
         undoStack: state.undoStack.slice(-200),
         moves: state.moves,
+        minHintLen: Number.isInteger(state.minHintLen) && state.minHintLen >= 0 ? state.minHintLen : 0,
         solvedDates: state.solvedDates.slice(-60),
         prefs: {
           sound: Boolean(state.prefs.sound),
@@ -111,16 +113,22 @@
       const dateStr = engine.isValidDateStr(parsed.dateStr) ? parsed.dateStr : engine.todayDateStr();
       const seedCode = mode === 'daily' ? dateStr : (engine.sanitizeSeedCode(parsed.seedCode) || engine.randomSeedCode());
       const undoStack = Array.isArray(parsed.undoStack)
-        ? parsed.undoStack.filter(item =>
-            item &&
-            engine.isValidBoardState(item.tubes, tubeCount) &&
-            Number.isInteger(item.moves) &&
-            item.moves >= 0
-          ).slice(-200)
+        ? parsed.undoStack.filter(item => {
+            if (!item || !Number.isInteger(item.moves) || item.moves < 0) return false;
+            const itemTubes = item.tubeCount ? engine.sanitizeTubeCount(item.tubeCount) : tubeCount;
+            if (!engine.isValidBoardState(item.tubes, itemTubes)) return false;
+            if (item.initialTubes && !engine.isValidBoardState(item.initialTubes, itemTubes)) return false;
+            return true;
+          }).slice(-200)
         : [];
       const solvedDates = Array.isArray(parsed.solvedDates)
         ? parsed.solvedDates.filter(d => typeof d === 'string' && /^[\w:-]{4,32}$/.test(d)).slice(-60)
         : [];
+      let minHintLen = Number.isInteger(parsed.minHintLen) && parsed.minHintLen > 0 ? parsed.minHintLen : 0;
+      if (!minHintLen) {
+        const res = engine.solvePuzzle(parsed.initialTubes, 25000);
+        if (res.solved) minHintLen = res.path.length;
+      }
       return {
         schemaVersion: SCHEMA_VERSION,
         mode,
@@ -131,6 +139,7 @@
         tubes: engine.cloneTubes(parsed.tubes),
         undoStack,
         moves: Number.isInteger(parsed.moves) && parsed.moves >= 0 ? parsed.moves : 0,
+        minHintLen,
         solvedDates,
         prefs: {
           sound: Boolean(parsed.prefs?.sound),
@@ -142,7 +151,31 @@
     }
   }
 
-  function startPuzzle({ mode, dateStr, seedCode, tubeCount, keepUndo = false }) {
+  function syncUrlHash() {
+    if (location.protocol !== 'file:' && location.hash) {
+      try {
+        history.replaceState(null, '', location.pathname + location.search);
+      } catch {}
+    }
+  }
+
+  function pushBoardSnapshot(includeMeta = false) {
+    const snap = {
+      tubes: engine.cloneTubes(state.tubes),
+      moves: state.moves
+    };
+    if (includeMeta) {
+      snap.mode = state.mode;
+      snap.dateStr = state.dateStr;
+      snap.seedCode = state.seedCode;
+      snap.tubeCount = state.tubeCount;
+      snap.initialTubes = engine.cloneTubes(state.initialTubes);
+      snap.minHintLen = state.minHintLen;
+    }
+    state.undoStack.push(snap);
+  }
+
+  function startPuzzle({ mode, dateStr, seedCode, tubeCount, keepUndo = false, initialStatusKey = '' }) {
     const cleanTubes = engine.sanitizeTubeCount(tubeCount ?? state.tubeCount);
     const puzzle = engine.generatePuzzle({
       mode: mode ?? state.mode,
@@ -158,21 +191,33 @@
     state.tubes = engine.cloneTubes(puzzle.tubes);
     state.undoStack = keepUndo ? state.undoStack : [];
     state.moves = 0;
+    state.minHintLen = Number.isInteger(puzzle.minHintLen) ? puzzle.minHintLen : 0;
     selectedIdx = null;
     hintPair = null;
-    statusKey = '';
+    statusKey = initialStatusKey;
     statusTone = '';
     isSolvedNow = engine.isSolved(state.tubes);
+    syncUrlHash();
     safeSaveState();
     render();
   }
 
   function showToast(text) {
     toastEl.textContent = text;
+    try {
+      if (typeof toastEl.showPopover === 'function') {
+        if (!toastEl.matches(':popover-open')) toastEl.showPopover();
+      }
+    } catch {}
     toastEl.classList.add('is-visible');
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       toastEl.classList.remove('is-visible');
+      try {
+        if (typeof toastEl.hidePopover === 'function' && toastEl.matches(':popover-open')) {
+          toastEl.hidePopover();
+        }
+      } catch {}
     }, 1850);
   }
 
@@ -469,13 +514,23 @@
       const res = engine.pourMove(state.tubes, fromIdx, idx);
       if (!res) return;
 
+      const fromBtn = board.children[fromIdx];
+      const toBtn = board.children[idx];
+      let tiltDir = idx > fromIdx ? 12 : -12;
+      if (fromBtn && toBtn) {
+        const a = fromBtn.getBoundingClientRect();
+        const b = toBtn.getBoundingClientRect();
+        const dx = (b.left + b.width / 2) - (a.left + a.width / 2);
+        if (Math.abs(dx) > 2) tiltDir = dx > 0 ? 12 : -12;
+      }
+
       state.undoStack.push(snapshot);
       state.tubes = res.tubes;
       state.moves += 1;
       selectedIdx = null;
       hintPair = null;
       lastPourIdx = fromIdx;
-      lastPourDir = idx > fromIdx ? 12 : -12;
+      lastPourDir = tiltDir;
       statusKey = '';
       statusTone = '';
 
@@ -515,7 +570,12 @@
     statusBanner.classList.remove('is-solved', 'is-warn');
     if (isSolvedNow) {
       statusBanner.classList.add('is-solved');
-      statusText.textContent = formatMsg('solvedSummary', { moves: state.moves });
+      if (state.minHintLen > 0) {
+        const key = state.moves <= state.minHintLen ? 'solvedSummaryPerfect' : 'solvedSummaryPar';
+        statusText.textContent = formatMsg(key, { moves: state.moves, par: state.minHintLen });
+      } else {
+        statusText.textContent = formatMsg('solvedSummary', { moves: state.moves });
+      }
       solvedActions.hidden = false;
       return;
     }
@@ -533,6 +593,11 @@
 
     el('modeDaily').setAttribute('aria-pressed', String(state.mode === 'daily'));
     el('modeFree').setAttribute('aria-pressed', String(state.mode === 'free'));
+    const dailyCheck = el('dailyCheck');
+    if (dailyCheck) {
+      const todayKey = engine.todayDateStr() + ':' + state.tubeCount;
+      dailyCheck.hidden = !state.solvedDates.includes(todayKey);
+    }
     for (const n of engine.ALLOWED_TUBE_COUNTS) {
       el('tubes' + n).setAttribute('aria-pressed', String(state.tubeCount === n));
     }
@@ -541,7 +606,6 @@
       ? state.dateStr.slice(5)
       : '#' + state.seedCode;
     el('movesValue').textContent = String(state.moves);
-    el('doneValue').textContent = engine.countCompleteTubes(state.tubes) + '/' + (state.tubeCount - 2);
     el('undoBtn').disabled = state.undoStack.length === 0;
     el('hintBtn').disabled = isSolvedNow;
     el('resetBtn').disabled = state.moves === 0 && !selectedIdx && !hintPair;
@@ -639,13 +703,17 @@
     const label = state.mode === 'daily'
       ? formatMsg('shareDailyText', { date: state.dateStr, tubes: state.tubeCount })
       : formatMsg('shareFreeText', { seed: state.seedCode, tubes: state.tubeCount });
-    const fullText = isSolvedNow
-      ? formatMsg('shareSolvedText', { moves: state.moves, label }) + '\n' + shareUrl
-      : label + '\n' + shareUrl;
+    let shareText = label;
+    if (isSolvedNow) {
+      shareText = state.minHintLen > 0
+        ? formatMsg('shareSolvedParText', { moves: state.moves, par: state.minHintLen, label })
+        : formatMsg('shareSolvedText', { moves: state.moves, label });
+    }
+    const fullText = shareText + '\n' + shareUrl;
 
     if (navigator.share) {
       try {
-        await navigator.share({ title: t('appName'), text: fullText });
+        await navigator.share({ title: t('appName'), text: shareText, url: shareUrl });
         return;
       } catch (err) {
         if (err && err.name === 'AbortError') return;
@@ -678,6 +746,15 @@
   function handleUndo() {
     if (state.undoStack.length === 0) return;
     const prev = state.undoStack.pop();
+    if (prev.initialTubes && prev.tubeCount) {
+      state.mode = prev.mode === 'free' ? 'free' : 'daily';
+      state.dateStr = prev.dateStr || engine.todayDateStr();
+      state.seedCode = prev.seedCode || state.dateStr;
+      state.tubeCount = engine.sanitizeTubeCount(prev.tubeCount);
+      state.initialTubes = engine.cloneTubes(prev.initialTubes);
+      state.minHintLen = Number.isInteger(prev.minHintLen) ? prev.minHintLen : 0;
+      syncUrlHash();
+    }
     state.tubes = engine.cloneTubes(prev.tubes);
     state.moves = prev.moves;
     selectedIdx = null;
@@ -724,13 +801,36 @@
     render();
   }
 
+  function startPuzzleProtected(opts) {
+    const hasActiveProgress = state.moves > 0 && !isSolvedNow;
+    if (hasActiveProgress) {
+      pushBoardSnapshot(true);
+    }
+    startPuzzle({
+      ...opts,
+      keepUndo: hasActiveProgress,
+      initialStatusKey: hasActiveProgress ? 'newPuzzleUndoHint' : ''
+    });
+  }
+
   function handleNewPuzzle() {
     const newSeed = engine.randomSeedCode();
-    startPuzzle({
+    startPuzzleProtected({
       mode: 'free',
       dateStr: engine.todayDateStr(),
       seedCode: newSeed,
       tubeCount: state.tubeCount
+    });
+  }
+
+  function applyHashFromLocation() {
+    const hashParams = engine.parseShareHash(location.hash);
+    if (!hashParams || (!hashParams.mode && !hashParams.tubeCount)) return;
+    startPuzzleProtected({
+      mode: hashParams.mode || state.mode,
+      dateStr: hashParams.dateStr || engine.todayDateStr(),
+      seedCode: hashParams.seedCode || engine.randomSeedCode(),
+      tubeCount: hashParams.tubeCount || state.tubeCount
     });
   }
 
@@ -768,18 +868,20 @@
     el('solvedNext').addEventListener('click', handleNewPuzzle);
 
     el('modeDaily').addEventListener('click', () => {
-      startPuzzle({ mode: 'daily', dateStr: engine.todayDateStr(), tubeCount: state.tubeCount });
+      const today = engine.todayDateStr();
+      if (state.mode === 'daily' && state.dateStr === today) return;
+      startPuzzleProtected({ mode: 'daily', dateStr: today, tubeCount: state.tubeCount });
     });
 
     el('modeFree').addEventListener('click', () => {
       if (state.mode === 'free') return;
-      startPuzzle({ mode: 'free', seedCode: engine.randomSeedCode(), tubeCount: state.tubeCount });
+      startPuzzleProtected({ mode: 'free', seedCode: engine.randomSeedCode(), tubeCount: state.tubeCount });
     });
 
     for (const n of engine.ALLOWED_TUBE_COUNTS) {
       el('tubes' + n).addEventListener('click', () => {
         if (state.tubeCount === n) return;
-        startPuzzle({
+        startPuzzleProtected({
           mode: state.mode,
           dateStr: state.mode === 'daily' ? engine.todayDateStr() : state.dateStr,
           seedCode: state.mode === 'free' ? engine.randomSeedCode() : '',
@@ -787,6 +889,8 @@
         });
       });
     }
+
+    window.addEventListener('hashchange', applyHashFromLocation);
 
     el('undoBtn').addEventListener('click', handleUndo);
     el('hintBtn').addEventListener('click', handleHint);
@@ -824,6 +928,15 @@
       } else if (event.key === 'Escape' && selectedIdx !== null) {
         selectedIdx = null;
         render();
+      } else if (!event.ctrlKey && !event.metaKey && !event.altKey) {
+        if (/^[1-8]$/.test(event.key)) {
+          const idx = Number(event.key) - 1;
+          if (idx < state.tubes.length) handleTubeClick(idx);
+        } else if (event.key.toLowerCase() === 'h') {
+          handleHint();
+        } else if (event.key.toLowerCase() === 'r') {
+          handleReset();
+        }
       }
     });
 

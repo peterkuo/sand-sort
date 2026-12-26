@@ -30,7 +30,7 @@
       <div class="brand">
         <strong id="appTitle" data-text="appName">Sand Sort</strong>
         <span class="meta-inline" dir="ltr">
-          <small id="version">v001</small>
+          <small id="version">v002</small>
           <small class="beta-tag">· Beta</small>
           <small class="author-tag">by TaiOne</small>
         </span>
@@ -45,14 +45,15 @@
             <line x1="8.5" y1="13.4" x2="15.5" y2="17.6"></line>
           </svg>
         </button>
-        <select id="language" aria-label="Language"></select>
         <button id="help" type="button" class="icon-btn help-btn" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
 
     <section class="control-strip" aria-label="Level settings">
       <div class="segmented" role="group" aria-label="Mode">
-        <button id="modeDaily" type="button" class="seg-btn" data-text="modeDaily" aria-pressed="true">Daily</button>
+        <button id="modeDaily" type="button" class="seg-btn" aria-pressed="true">
+          <span data-text="modeDaily">Daily</span><span id="dailyCheck" class="daily-check" aria-hidden="true" hidden>✓</span>
+        </button>
         <button id="modeFree" type="button" class="seg-btn" data-text="modeFree" aria-pressed="false">Free</button>
       </div>
       <div class="segmented tubes-group" role="group" aria-label="Tube count">
@@ -63,7 +64,6 @@
       <div class="stats-row" dir="ltr">
         <span class="stat-pill"><span id="seedLabel" class="mono-num">—</span></span>
         <span class="stat-pill"><span data-text="movesLabel">Moves</span> <strong id="movesValue" class="mono-num">0</strong></span>
-        <span class="stat-pill"><span id="doneValue" class="mono-num">0/5</span></span>
       </div>
     </section>
 
@@ -93,9 +93,9 @@
       </button>
       <button id="hintBtn" type="button" class="act-btn">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="9"></circle>
-          <line x1="12" y1="8" x2="12" y2="12.5"></line>
-          <circle cx="12" cy="16" r="0.6" fill="currentColor" stroke="none"></circle>
+          <path d="M9 18h6"></path>
+          <path d="M10 21h4"></path>
+          <path d="M12 3a6 6 0 0 0-3.8 10.6c.7.6 1.2 1.4 1.3 2.4h5c.1-1 .6-1.8 1.3-2.4A6 6 0 0 0 12 3z"></path>
         </svg>
         <span data-text="hint">Hint</span>
       </button>
@@ -106,7 +106,7 @@
         </svg>
         <span data-text="reset">Reset</span>
       </button>
-      <button id="newBtn" type="button" class="act-btn act-primary">
+      <button id="newBtn" type="button" class="act-btn">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="12" y1="5" x2="12" y2="19"></line>
           <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -115,7 +115,7 @@
       </button>
     </nav>
 
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="toast" class="toast" popover="manual" role="status" aria-live="polite"></div>
     <div id="errorEscape" class="error-escape" role="alert" hidden>
       <span data-text="errorRecovered">Something unexpected occurred.</span>
       <button id="recoverBtn" type="button" class="inline-btn" data-text="resetAndReload">Reset &amp; reload</button>
@@ -138,6 +138,10 @@
 
     <section class="help-section prefs-section">
       <h3 data-text="prefsTitle">Preferences</h3>
+      <label class="pref-row" for="language">
+        <span data-text="language">Language</span>
+        <select id="language" aria-label="Language"></select>
+      </label>
       <label class="pref-row" for="soundToggle">
         <span data-text="prefSound">Subtle pour sound</span>
         <input id="soundToggle" type="checkbox">
