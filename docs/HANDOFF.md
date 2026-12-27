@@ -53,3 +53,5 @@ node tools/preview.mjs
   - 驗證結果：`node --test tools/verify.mjs` 21/21 PASS、`stability-lint.mjs sand-sort` 0 error / 0 warn、`stability-smoke.mjs sand-sort` 5/5 gates PASS、無頭 Edge CDP 390×844（含 `de` / `ar` RTL、hash 同步、防誤觸 Undo、Par 與每日微勾）全過。
 - 目前為 `v002 · Beta` 試作版。本 App 尚未收錄進公開清單 `webApps`，待實機驗貨（iPhone Safari 加入主畫面、Android Chrome 實機手感、Persona QA）後再安排轉正式版與目錄同步。
 - 因本機 GitHub CLI token 未含 `workflow` scope（僅 `gist`, `read:org`, `repo`），首版已移除 `.github/workflows/verify.yml` 以利正常推送；自動化驗證改以本機 `node --test tools/verify.mjs` 與 `webapp-kit` 煙霧測試執行。日後如需啟用 GitHub Actions，可在授權 `workflow` scope 後補回。
+
+- 2026-12-27 (v003): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
