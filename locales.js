@@ -73,7 +73,8 @@ const messages = {
     "color_pebble": "Charcoal stone",
     "ariaTubeEmpty": "Tube {index}, empty",
     "ariaTubeDone": "Tube {index}, complete with {color}",
-    "ariaTube": "Tube {index}, {count} of 4 layers, bottom to top: {colors}"
+    "ariaTube": "Tube {index}, {count} of 4 layers, bottom to top: {colors}",
+    "shareApp": "Share this app"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -147,7 +148,8 @@ const messages = {
     "color_pebble": "墨石黑",
     "ariaTubeEmpty": "第 {index} 管，空管",
     "ariaTubeDone": "第 {index} 管，已完成（{color}）",
-    "ariaTube": "第 {index} 管，共 {count}/4 層，由下而上：{colors}"
+    "ariaTube": "第 {index} 管，共 {count}/4 層，由下而上：{colors}",
+    "shareApp": "分享這個 App"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -221,7 +223,8 @@ const messages = {
     "color_pebble": "墨石黑",
     "ariaTubeEmpty": "第 {index} 管，空管",
     "ariaTubeDone": "第 {index} 管，已完成（{color}）",
-    "ariaTube": "第 {index} 管，共 {count}/4 层，从下到上：{colors}"
+    "ariaTube": "第 {index} 管，共 {count}/4 层，从下到上：{colors}",
+    "shareApp": "分享这个 App"
   },
   "ja": {
     "name": "日本語",
@@ -295,7 +298,8 @@ const messages = {
     "color_pebble": "墨ストーン",
     "ariaTubeEmpty": "管 {index}、空",
     "ariaTubeDone": "管 {index}、完了（{color}）",
-    "ariaTube": "管 {index}、{count}/4 層、下から：{colors}"
+    "ariaTube": "管 {index}、{count}/4 層、下から：{colors}",
+    "shareApp": "このアプリを共有"
   },
   "ko": {
     "name": "한국어",
@@ -369,7 +373,8 @@ const messages = {
     "color_pebble": "차콜 스톤",
     "ariaTubeEmpty": "{index}번 관, 비어 있음",
     "ariaTubeDone": "{index}번 관, 완료 ({color})",
-    "ariaTube": "{index}번 관, 4층 중 {count}층, 아래부터: {colors}"
+    "ariaTube": "{index}번 관, 4층 중 {count}층, 아래부터: {colors}",
+    "shareApp": "이 앱 공유하기"
   },
   "es": {
     "name": "Español",
@@ -443,7 +448,8 @@ const messages = {
     "color_pebble": "Piedra oscura",
     "ariaTubeEmpty": "Tubo {index}, vacío",
     "ariaTubeDone": "Tubo {index}, completo ({color})",
-    "ariaTube": "Tubo {index}, {count}/4 capas, de abajo arriba: {colors}"
+    "ariaTube": "Tubo {index}, {count}/4 capas, de abajo arriba: {colors}",
+    "shareApp": "Compartir esta app"
   },
   "pt": {
     "name": "Português",
@@ -517,7 +523,8 @@ const messages = {
     "color_pebble": "Pedra escura",
     "ariaTubeEmpty": "Tubo {index}, vazio",
     "ariaTubeDone": "Tubo {index}, completo ({color})",
-    "ariaTube": "Tubo {index}, {count}/4 camadas, de baixo para cima: {colors}"
+    "ariaTube": "Tubo {index}, {count}/4 camadas, de baixo para cima: {colors}",
+    "shareApp": "Compartilhar este app"
   },
   "fr": {
     "name": "Français",
@@ -591,7 +598,8 @@ const messages = {
     "color_pebble": "Pierre sombre",
     "ariaTubeEmpty": "Tube {index}, vide",
     "ariaTubeDone": "Tube {index}, complet ({color})",
-    "ariaTube": "Tube {index}, {count}/4 strates, de bas en haut : {colors}"
+    "ariaTube": "Tube {index}, {count}/4 strates, de bas en haut : {colors}",
+    "shareApp": "Partager cette app"
   },
   "de": {
     "name": "Deutsch",
@@ -665,7 +673,8 @@ const messages = {
     "color_pebble": "Schiefer",
     "ariaTubeEmpty": "Glas {index}, leer",
     "ariaTubeDone": "Glas {index}, fertig ({color})",
-    "ariaTube": "Glas {index}, {count}/4 Schichten, von unten: {colors}"
+    "ariaTube": "Glas {index}, {count}/4 Schichten, von unten: {colors}",
+    "shareApp": "Diese App teilen"
   },
   "it": {
     "name": "Italiano",
@@ -739,7 +748,8 @@ const messages = {
     "color_pebble": "Pietra scura",
     "ariaTubeEmpty": "Tubo {index}, vuoto",
     "ariaTubeDone": "Tubo {index}, completo ({color})",
-    "ariaTube": "Tubo {index}, {count}/4 strati, dal basso: {colors}"
+    "ariaTube": "Tubo {index}, {count}/4 strati, dal basso: {colors}",
+    "shareApp": "Condividi questa app"
   },
   "ru": {
     "name": "Русский",
@@ -813,7 +823,8 @@ const messages = {
     "color_pebble": "Графит",
     "ariaTubeEmpty": "Трубка {index}, пустая",
     "ariaTubeDone": "Трубка {index}, собрана ({color})",
-    "ariaTube": "Трубка {index}, {count}/4 слоёв, снизу вверх: {colors}"
+    "ariaTube": "Трубка {index}, {count}/4 слоёв, снизу вверх: {colors}",
+    "shareApp": "Поделиться приложением"
   },
   "tr": {
     "name": "Türkçe",
@@ -887,7 +898,8 @@ const messages = {
     "color_pebble": "Antrasit taş",
     "ariaTubeEmpty": "Tüp {index}, boş",
     "ariaTubeDone": "Tüp {index}, tamamlandı ({color})",
-    "ariaTube": "Tüp {index}, {count}/4 katman, alttan üste: {colors}"
+    "ariaTube": "Tüp {index}, {count}/4 katman, alttan üste: {colors}",
+    "shareApp": "Bu uygulamayı paylaş"
   },
   "ar": {
     "name": "العربية",
@@ -961,7 +973,8 @@ const messages = {
     "color_pebble": "حجر داكن",
     "ariaTubeEmpty": "أنبوب {index}، فارغ",
     "ariaTubeDone": "أنبوب {index}، مكتمل ({color})",
-    "ariaTube": "أنبوب {index}، {count} من 4 طبقات، من الأسفل: {colors}"
+    "ariaTube": "أنبوب {index}، {count} من 4 طبقات، من الأسفل: {colors}",
+    "shareApp": "شارك هذا التطبيق"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1035,7 +1048,8 @@ const messages = {
     "color_pebble": "गहरा पत्थर",
     "ariaTubeEmpty": "नली {index}, खाली",
     "ariaTubeDone": "नली {index}, पूर्ण ({color})",
-    "ariaTube": "नली {index}, {count}/4 परतें, नीचे से ऊपर: {colors}"
+    "ariaTube": "नली {index}, {count}/4 परतें, नीचे से ऊपर: {colors}",
+    "shareApp": "यह ऐप शेयर करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -1109,7 +1123,8 @@ const messages = {
     "color_pebble": "গাঢ় পাথর",
     "ariaTubeEmpty": "নল {index}, খালি",
     "ariaTubeDone": "নল {index}, পূর্ণ ({color})",
-    "ariaTube": "নল {index}, ৪টির মধ্যে {count} স্তর, নিচ থেকে: {colors}"
+    "ariaTube": "নল {index}, ৪টির মধ্যে {count} স্তর, নিচ থেকে: {colors}",
+    "shareApp": "এই অ্যাপটি শেয়ার করুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1183,7 +1198,8 @@ const messages = {
     "color_pebble": "Batu arang",
     "ariaTubeEmpty": "Tabung {index}, kosong",
     "ariaTubeDone": "Tabung {index}, selesai ({color})",
-    "ariaTube": "Tabung {index}, {count}/4 lapis, dari bawah: {colors}"
+    "ariaTube": "Tabung {index}, {count}/4 lapis, dari bawah: {colors}",
+    "shareApp": "Bagikan aplikasi ini"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1257,7 +1273,8 @@ const messages = {
     "color_pebble": "Đá xám đậm",
     "ariaTubeEmpty": "Ống {index}, trống",
     "ariaTubeDone": "Ống {index}, hoàn tất ({color})",
-    "ariaTube": "Ống {index}, {count}/4 tầng, từ dưới lên: {colors}"
+    "ariaTube": "Ống {index}, {count}/4 tầng, từ dưới lên: {colors}",
+    "shareApp": "Chia sẻ ứng dụng này"
   },
   "th": {
     "name": "ไทย",
@@ -1331,7 +1348,8 @@ const messages = {
     "color_pebble": "หินเทาเข้ม",
     "ariaTubeEmpty": "หลอด {index} ว่าง",
     "ariaTubeDone": "หลอด {index} เสร็จแล้ว ({color})",
-    "ariaTube": "หลอด {index} มี {count}/4 ชั้น จากล่างขึ้นบน: {colors}"
+    "ariaTube": "หลอด {index} มี {count}/4 ชั้น จากล่างขึ้นบน: {colors}",
+    "shareApp": "แชร์แอปนี้"
   }
 };
 
